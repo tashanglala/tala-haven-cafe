@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sign in - Tala Haven Cafe</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a140c">
+<link rel="stylesheet" href="/css/portal.css"></head><body>
+<main class="auth">
+ <div class="stage" id="stage" aria-hidden="true"><div class="layer glow"></div><div class="layer ring"></div><div class="layer" id="cup"><img src="/assets/cup-final.png" alt=""></div></div>
+ <section class="card tilt" aria-labelledby="t">
+  <a class="brandlink" href="/">Tala Haven Cafe</a>
+  <div class="seg" role="tablist"><button class="tab on" type="button" id="m-in" role="tab">Sign in</button><button class="tab" type="button" id="m-up" role="tab">Create account</button></div>
+  <h2 id="t" class="mt18">Welcome back</h2>
+  <form id="f" novalidate autocomplete="on">
+   <div id="up-only" hidden><label class="f" for="name">Your name</label><input id="name" name="name" autocomplete="name" maxlength="60">
+    <label class="f" for="phone">Mobile number</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20"></div>
+   <label class="f" for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="120">
+   <label class="f" for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" required maxlength="72">
+   <p class="mut" id="rule" hidden>At least 10 characters, with letters and a number.</p>
+   <p class="err" id="err" role="alert"></p>
+   <button class="btn go w100" id="sub" type="submit">Sign in</button>
+  </form>
+  <p class="mut mt16">Staff and admin accounts are created by the cafe owner.</p>
+ </section>
+</main>
+<script src="/js/api.js"></script><script src="/js/login.js"></script></body></html>

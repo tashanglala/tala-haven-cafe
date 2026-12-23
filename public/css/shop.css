@@ -1,0 +1,68 @@
+/* POS layout: sidebar | menu | order. Phone: stacked, categories scroll sideways. */
+main#view:has(.shop),.shop-page main{max-width:1560px}
+.shop{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
+.shop-side{min-width:0}
+.shop-cats{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:4px}
+.shop-cat{font:600 14px Figtree,sans-serif;display:flex;justify-content:space-between;gap:10px;align-items:center;white-space:nowrap;min-height:44px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--glass);color:var(--ink);cursor:pointer;text-align:left}
+.shop-cat em{font-style:normal;opacity:.55;font-size:12px}
+.shop-cat.on{background:var(--ac);border-color:var(--ac);color:#10200f}
+.shop-bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.shop-bar input{max-width:280px;border-radius:99px}
+.shop-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))}
+.shop-grid .shop-head{grid-column:1/-1;margin:14px 0 0}.shop-grid .shop-head:first-child{margin-top:0}
+.shop-item{font:inherit;color:inherit;display:flex;flex-direction:column;text-align:left;padding:0;overflow:hidden;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.05);cursor:pointer;transition:transform .15s,border-color .15s}
+.shop-item:hover{transform:translateY(-3px);border-color:var(--ac)}.shop-item:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.shop-item img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block}
+.shop-info{display:flex;flex-direction:column;gap:4px;padding:12px;flex:1}
+.shop-info b{color:var(--ink);font:700 15px/1.25 'Bricolage Grotesque',sans-serif}.shop-info small{font-size:12.5px;line-height:1.35}
+.shop-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px}
+.shop-foot i{font-style:normal;font-weight:700;min-width:30px;height:30px;padding:0 8px;border-radius:99px;display:grid;place-items:center;background:var(--ac);color:#10200f;font-size:17px}
+.shop-item:disabled .shop-foot i{font-size:12px;background:var(--glass);color:var(--bad)}
+.shop-cart{border:1px solid var(--line);border-radius:22px;padding:16px;background:rgba(255,255,255,.06);display:grid;gap:10px;grid-template-columns:minmax(0,1fr);align-content:start;scroll-margin-top:90px}
+.shop-cart-head{display:flex;justify-content:space-between;align-items:center}.shop-cart h3{margin:0}
+.shop-lines{display:grid;gap:8px}
+.shop-line{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center}
+.shop-line img{width:52px;height:44px;object-fit:cover;border-radius:10px}
+.shop-line b{display:block;color:var(--ink);font-size:13.5px;line-height:1.25}.shop-line small{font-size:12px}.shop-line small:empty{display:none}
+.shop-qty{display:flex;align-items:center;gap:6px;color:var(--ink)}
+.shop-qty button{width:30px;height:30px;border-radius:99px;border:1px solid var(--line);background:var(--glass);color:var(--ink);cursor:pointer;font-size:16px}
+.shop-totals{display:grid;gap:4px;font-size:14px;border-top:1px dashed var(--line);padding-top:10px}
+.shop-totals div{display:flex;justify-content:space-between;gap:10px}
+.shop-grand{font:800 22px 'Bricolage Grotesque',sans-serif;color:var(--ink)}
+.shop-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.3)}
+.shop-seg button{font:600 13px Figtree,sans-serif;min-height:34px;border:0;border-radius:10px;background:none;color:var(--ink);cursor:pointer}
+.shop-seg button.on{background:var(--ac);color:#10200f}
+.shop-check{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}
+.shop-check input,.shop-opt input{width:18px;height:18px;min-height:0;accent-color:var(--ac)}
+.shop-bills{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.shop-bills button{font:600 13px Figtree,sans-serif;min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--glass);color:var(--ink);cursor:pointer}
+.shop-jump{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.shop-dlg{width:min(420px,calc(100vw - 24px));max-height:92svh;border:1px solid var(--line);border-radius:22px;padding:18px;background:#14241a;color:var(--mut)}
+.shop-dlg::backdrop{background:rgba(0,0,0,.65)}
+.shop-dlg img{width:100%;height:180px;object-fit:cover;border-radius:14px;margin-bottom:12px}
+.shop-dlg fieldset{border:0;padding:0;margin:14px 0}.shop-dlg legend{color:var(--ink);font-weight:700;margin-bottom:6px}
+.shop-opt{display:flex;gap:10px;align-items:center;min-height:38px;cursor:pointer}.shop-opt em{margin-left:auto;font-style:normal;color:var(--ac)}
+.shop-receipt{background:#fff;color:#111;border-radius:12px;padding:16px;margin-bottom:14px;font:12px/1.5 ui-monospace,Menlo,monospace}
+.shop-receipt>b,.shop-receipt>small{display:block;text-align:center;opacity:1;font-size:12px;color:#111}
+.shop-receipt div{display:flex;justify-content:space-between;gap:12px}.shop-receipt div span:last-child{white-space:nowrap}
+.shop-receipt hr{border:0;border-top:1px dashed #555}
+@media(min-width:760px){
+  .shop{grid-template-columns:200px minmax(0,1fr)}
+  .shop-side{position:sticky;top:84px;grid-row:1/span 2;max-height:calc(100svh - 96px);overflow-y:auto}
+  .shop-cats{flex-direction:column;overflow:visible}
+  .shop-cart{grid-column:2}.shop-jump{left:auto}
+}
+@media(min-width:1100px){
+  .shop{grid-template-columns:210px minmax(0,1fr) 340px}
+  .shop-side{grid-row:auto}
+  .shop-cart{grid-column:auto;position:sticky;top:84px;max-height:calc(100svh - 96px);overflow-y:auto}
+  .shop .shop-jump{display:none}
+}
+@media print{
+  body{background:#fff}
+  body *{visibility:hidden}
+  .shop-dlg,.shop-dlg .shop-receipt,.shop-dlg .shop-receipt *{visibility:visible}
+  .shop-dlg{position:absolute;inset:0 auto auto 0;margin:0;border:0;padding:0;width:80mm;max-height:none;background:#fff}
+  .shop-dlg .no-print{display:none}
+}
+.shop-stores h2{margin:28px 0 12px}

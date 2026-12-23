@@ -1,0 +1,30 @@
+(() => {
+  const { esc, money, req, toast } = TH;
+  const v = id => document.getElementById(id).value;
+  TH.start({
+    tabs: [
+      { label: 'Sales', poll: true, render: async () => { const s = await req('GET', '/admin/sales'), max = (s.byDrink[0] || {}).qty || 1;
+        return `<div class="g"><div class="card tilt"><small>Sales today · ${s.today.n} paid orders</small><div class="big">${money(s.today.t)}</div><small>All time ${money(s.all.t)} · ${s.all.n} orders</small></div></div>
+        <h3>Sales by branch</h3><div class="card">${s.byBranch.map(b => `<div class="row"><span>${esc(b.k)} · ${b.n} orders</span><b>${money(b.t)}</b></div>`).join('') || '<small>No sales yet.</small>'}</div>
+        <h3>Payments</h3><div class="card">${s.byPayment.map(b => `<div class="row"><span>${esc(b.k)} · ${b.n}</span><b>${money(b.t)}</b></div>`).join('') || '<small>No sales yet.</small>'}</div>
+        <h3>Items sold</h3><div class="card">${s.byDrink.map(d => `<div class="row"><span>${esc(d.name)}</span><b>${d.qty}</b></div><div class="bar"><i data-w="${d.qty / max * 100}"></i></div>`).join('') || '<small>No sales yet.</small>'}</div>
+        <h3>Recent sales</h3><div class="g">${s.recent.map(o => TH.orderCard(o)).join('') || '<p>No sales yet.</p>'}</div><p><a class="btn" href="/portal/staff">Open the counter</a></p>`; } },
+      { label: 'Menu', render: async () => { const d = await req('GET', '/admin/menu'); return `<h2>Menu & prices</h2>` + d.categories.map(([k, label]) => `<h3>${esc(label)}</h3><div class="g">${d.items.filter(m => m.category === k).map(m => `<div class="card">${m.slug ? `<img class="thumb" src="/assets/menu/${esc(m.slug)}.webp" alt="" loading="lazy">` : ''}<label class="f" for="n${m.id}">Name</label><input id="n${m.id}" value="${esc(m.name)}" maxlength="60"><label class="f" for="b${m.id}">Short description</label><input id="b${m.id}" value="${esc(m.blurb)}" maxlength="80">
+        <div class="row"><div class="grow"><label class="f" for="p${m.id}">Price ₱</label><input id="p${m.id}" type="number" min="1" max="5000" value="${m.price}"></div><div class="grow"><label class="f" for="a${m.id}">Status</label><select id="a${m.id}"><option value="1" ${m.active ? 'selected' : ''}>On the menu</option><option value="0" ${m.active ? '' : 'selected'}>Hidden</option></select></div></div>
+        <p><button class="btn go sm" data-act="savemenu" data-id="${m.id}">Save changes</button></p></div>`).join('')}</div>`).join(''); } },
+      { label: 'Ingredients', render: () => req('GET', '/staff/ingredients').then(d => `<div class="g">${d.ingredients.map(i => `<div class="card ${i.stock < i.full * .25 ? 'low' : ''}"><b>${esc(i.name)}</b><small>${Math.round(i.stock)} ${esc(i.unit)} left</small><div class="bar"><i data-w="${i.stock / i.full * 100}"></i></div><button class="btn sm" data-act="restock" data-id="${i.id}">Add ${i.full / 2} ${esc(i.unit)}</button></div>`).join('')}</div>`) },
+      { label: 'Team', render: async () => { const t = (await req('GET', '/admin/team')).team;
+        return `<h2>Team accounts</h2><div class="g">${t.map(u => `<div class="card"><b>${esc(u.name)}</b><small>${esc(u.email)} · ${esc(u.role)}</small><div class="row"><span class="pill ${u.active ? '' : 'w'}">${u.active ? 'Active' : 'Disabled'}</span><button class="btn sm" data-act="toggle" data-id="${u.id}" data-on="${u.active}">${u.active ? 'Disable' : 'Enable'}</button></div></div>`).join('')}</div>
+        <h3>Add a team member</h3><div class="card"><div class="g"><div><label class="f" for="tn">Name</label><input id="tn" maxlength="60"></div><div><label class="f" for="te">Email</label><input id="te" type="email" maxlength="120"></div>
+        <div><label class="f" for="tp">Temporary password (10+ characters)</label><input id="tp" type="password" autocomplete="new-password" maxlength="72"></div><div><label class="f" for="tr">Role</label><select id="tr"><option value="staff">Staff</option><option value="admin">Admin</option></select></div></div>
+        <p><button class="btn go" data-act="addteam">Create account</button></p></div>`; } },
+      { label: 'Activity', poll: true, render: async () => `<h2>Recent activity</h2><div class="card scroll"><table><tr><th>When</th><th>Who</th><th>What</th><th>Details</th></tr>${(await req('GET', '/admin/audit')).log.map(l => `<tr><td>${esc(l.at)}</td><td>${esc(l.email || '-')}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td></tr>`).join('')}</table></div>` },
+    ],
+    actions: {
+      savemenu: async el => { const i = el.dataset.id; await req('PATCH', '/admin/menu/' + i, { name: v('n' + i), blurb: v('b' + i), price: +v('p' + i), active: v('a' + i) === '1' }); toast('Saved.'); },
+      restock: async el => { await req('POST', '/staff/ingredients/' + el.dataset.id + '/restock'); toast('Restocked.'); },
+      toggle: async el => { await req('PATCH', '/admin/team/' + el.dataset.id, { active: el.dataset.on !== '1' }); },
+      addteam: async () => { await req('POST', '/admin/team', { name: v('tn'), email: v('te'), password: v('tp'), role: v('tr') }); toast('Account created.'); ['tn', 'te', 'tp'].forEach(i => document.getElementById(i).value = ''); },
+    },
+  });
+})();
