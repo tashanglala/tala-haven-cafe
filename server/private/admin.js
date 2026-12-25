@@ -4,12 +4,13 @@
   TH.start({
     after: view => { const heads = [...view.querySelectorAll('h3')]; if (heads.length) Rail.jump('On this page', heads); },
     tabs: [
-      { label: 'Sales', poll: true, render: async () => { const s = await req('GET', '/admin/sales'), max = (s.byDrink[0] || {}).qty || 1;
-        return `<div class="g"><div class="card tilt"><small>Sales today · ${s.today.n} paid orders</small><div class="big">${money(s.today.t)}</div><small>All time ${money(s.all.t)} · ${s.all.n} orders</small></div></div>
-        <h3>Sales by branch</h3><div class="card">${s.byBranch.map(b => `<div class="row"><span>${esc(b.k)} · ${b.n} orders</span><b>${money(b.t)}</b></div>`).join('') || '<small>No sales yet.</small>'}</div>
-        <h3>Payments</h3><div class="card">${s.byPayment.map(b => `<div class="row"><span>${esc(b.k)} · ${b.n}</span><b>${money(b.t)}</b></div>`).join('') || '<small>No sales yet.</small>'}</div>
-        <h3>Items sold</h3><div class="card">${s.byDrink.map(d => `<div class="row"><span>${esc(d.name)}</span><b>${d.qty}</b></div><div class="bar"><i data-w="${d.qty / max * 100}"></i></div>`).join('') || '<small>No sales yet.</small>'}</div>
-        <h3>Recent sales</h3><div class="g">${s.recent.map(o => TH.orderCard(o)).join('') || '<p>No sales yet.</p>'}</div><p><a class="btn" href="/portal/staff">Open the counter</a></p>`; } },
+      { label: 'Sales', poll: true, render: async me => { const s = await req('GET', '/admin/sales'), max = (s.byDrink[0] || {}).qty || 1;
+        const rows = list => list.map(b => `<div class="row"><span>${esc(b.k)} · ${b.n}</span><b>${money(b.t)}</b></div>`).join('') || '<small>No sales yet.</small>';
+        return `${TH.hero(me, '<a class="btn go" href="/portal/staff">Open the counter</a>')}
+        <div class="stats"><div class="lead">Sales today<span class="big">${money(s.today.t)}</span>${s.today.n} paid orders</div><div>Average order today<span class="big">${money(s.today.n ? Math.round(s.today.t / s.today.n) : 0)}</span>rounded to the peso</div><div>All-time sales<span class="big">${money(s.all.t)}</span>${s.all.n} orders</div></div>
+        <div class="cols"><div><h3>Items sold</h3><div class="card">${s.byDrink.slice(0, 8).map(d => `<div class="row"><span>${esc(d.name)}</span><b>${d.qty}</b></div><div class="bar"><i data-w="${d.qty / max * 100}"></i></div>`).join('') || '<small>No sales yet.</small>'}</div></div>
+        <div><h3>Sales by branch</h3><div class="card">${rows(s.byBranch)}</div><h3>Payments</h3><div class="card">${rows(s.byPayment)}</div></div></div>
+        <h3>Recent sales</h3><div class="g">${s.recent.map(o => TH.orderCard(o)).join('') || '<p>No sales yet.</p>'}</div>`; } },
       { label: 'Menu', render: async () => { const d = await req('GET', '/admin/menu'); return `<h2>Menu & prices</h2>` + d.categories.map(([k, label]) => `<h3>${esc(label)}</h3><div class="g">${d.items.filter(m => m.category === k).map(m => `<div class="card">${m.slug ? `<img class="thumb" src="/assets/menu/${esc(m.slug)}.webp" alt="" loading="lazy">` : ''}<label class="f" for="n${m.id}">Name</label><input id="n${m.id}" value="${esc(m.name)}" maxlength="60"><label class="f" for="b${m.id}">Short description</label><input id="b${m.id}" value="${esc(m.blurb)}" maxlength="80">
         <div class="row"><div class="grow"><label class="f" for="p${m.id}">Price ₱</label><input id="p${m.id}" type="number" min="1" max="5000" value="${m.price}"></div><div class="grow"><label class="f" for="a${m.id}">Status</label><select id="a${m.id}"><option value="1" ${m.active ? 'selected' : ''}>On the menu</option><option value="0" ${m.active ? '' : 'selected'}>Hidden</option></select></div></div>
         <p><button class="btn go sm" data-act="savemenu" data-id="${m.id}">Save changes</button></p></div>`).join('')}</div>`).join(''); } },

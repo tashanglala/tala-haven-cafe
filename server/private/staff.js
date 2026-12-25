@@ -10,7 +10,11 @@
   TH.start({
     after: (view) => { const el = view.querySelector('#counter'); if (el) TH.shop(el, { mode: 'counter' }).catch((e) => toast(e.message, true)); },
     tabs: [
-      { label: 'Counter', render: async () => '<div id="counter"></div>' },
+      { label: 'Counter', render: async (me) => {
+        const [o, b, s] = await Promise.all(['orders', 'bookings', 'ingredients'].map((k) => req('GET', '/staff/' + k)));
+        const stat = (i, label, n, note, cls = '') => `<button type="button" class="stats-go ${cls}" data-act="go" data-i="${i}">${label}<span class="big">${n}</span>${note}</button>`;
+        return `${TH.hero(me)}<div class="stats">${stat(1, 'Open orders', o.orders.length, 'View the queue', 'lead')}${stat(3, 'Bookings to confirm', b.bookings.filter((x) => x.status === 'pending').length, 'View bookings')}${stat(2, 'Low ingredients', s.ingredients.filter((x) => x.stock < x.full * 0.25).length, 'Below 25% of full')}</div><div id="counter"></div>`;
+      } },
       {
         label: 'Orders',
         poll: true,
@@ -30,6 +34,7 @@
       },
     ],
     actions: {
+      go: (el, me, setTab) => setTab(+el.dataset.i),
       advance: (el) => req('POST', '/staff/orders/' + el.dataset.id + '/advance'),
       restock: async (el) => { await req('POST', '/staff/ingredients/' + el.dataset.id + '/restock'); toast('Restocked.'); },
       confirm: (el) => req('POST', '/staff/bookings/' + el.dataset.id + '/confirm'),

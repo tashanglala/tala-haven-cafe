@@ -26,6 +26,8 @@ window.TH = (() => {
     <small>${o.items.map(i => i.qty + '× ' + esc(i.name) + (i.note ? ' (' + esc(i.note) + ')' : '')).join(', ')}</small>${o.who ? `<small>${esc(o.who)} ${esc(o.phone || '')} ${esc(o.address || '')}</small>` : ''}
     <div class="bar"><i data-w="${(o.status + 1) * 25}"></i></div><div class="row"><span class="pill">${STEPS(o.mode)[o.status]}</span>${staff && o.status < 3 ? `<button class="btn go sm" data-act="advance" data-id="${o.id}">Mark ${STEPS(o.mode)[o.status + 1].toLowerCase()}</button>` : ''}</div></div>`;
 
+  const hero = (me, action = '') => { const d = new Date(), h = d.getHours(); return `<div class="hero"><div><h2>Good ${h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'}, ${esc(me.name.split(' ')[0])}</h2><small>${d.toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric' })}</small></div>${action}</div>`; };
+
   /* Tiny view runner: cfg = { tabs:[{id,label,render:async()=>html,poll?}], actions:{name:async(el)=>keepTab?} } */
   async function start(cfg) {
     const me = (await req('GET', '/auth/me')).user; if (!me) return (location.href = '/login'); csrf = me.csrf;
@@ -54,5 +56,5 @@ window.TH = (() => {
     setInterval(() => { if (!document.hidden && cfg.tabs[cur].poll && !view.contains(document.activeElement && document.activeElement.matches('input,select') ? document.activeElement : null)) draw(true); }, 8000);
     draw();
   }
-  return { req, esc, toast, money, STEPS, bars, orderCard, start, setCsrf: c => { csrf = c; } };
+  return { hero, req, esc, toast, money, STEPS, bars, orderCard, start, setCsrf: c => { csrf = c; } };
 })();
