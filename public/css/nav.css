@@ -1,0 +1,49 @@
+/* One sidebar for every page except the welcome page: pages, then that page's own choices. Site colours. Phones: bottom bar. */
+:root{--rail:248px}
+.rail,.tabs.rail{position:fixed;z-index:30;left:0;top:0;bottom:0;width:var(--rail);max-width:none;margin:0;padding:14px 12px;display:flex;flex-direction:column;flex-wrap:nowrap;gap:4px;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;border-right:1px solid var(--line);background:#0d1a10}
+.rail>*{flex:none}
+.rail-head{display:flex;align-items:center;gap:10px;padding:0 0 12px}
+.rail-head img{width:38px;height:38px;border-radius:12px;display:block}
+.rail-toggle{margin-left:auto;width:30px;height:30px;border-radius:99px;border:1px solid var(--line);background:var(--glass);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.rail-toggle svg{width:16px;height:16px}
+.rail-item,.tabs.rail .rail-item{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:44px;padding:0 14px;border:1px solid transparent;border-radius:14px;background:none;color:var(--ink);font:600 14px/1 Figtree,system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;transform:none}
+.rail-item svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rail-item:hover,.tabs.rail .rail-item:hover{background:var(--glass)}
+.rail-item.on,.tabs.rail .rail-item.on{background:var(--ac);color:#10200f}
+.rail .rail-end{margin-top:auto}
+.rail-slot{margin-top:10px;padding-top:12px;border-top:1px solid var(--line);min-width:0}
+.rail-slot:empty{display:none}
+.rail-slot .shop-side{position:static;max-height:none;overflow:visible}
+.rail-slot .shop-cats{flex-direction:column;overflow:visible;gap:2px}
+.rail-slot .shop-cat,.rail-jump{min-height:38px;border-color:transparent;background:none}
+.rail-slot .shop-cat:hover,.rail-jump:hover{background:var(--glass)}
+.rail-slot .shop-cat.on{background:rgba(155,196,106,.18);border-color:var(--ac);color:var(--ink)}
+.rail-jump{display:block;width:100%;text-align:left;padding:0 12px;border-radius:12px;border:0;color:var(--ink);font:600 14px Figtree,system-ui,sans-serif;cursor:pointer}
+.rail:not(.open){width:68px}
+.rail:not(.open) .rail-label,.rail:not(.open) .rail-slot{display:none}
+.rail:not(.open) .rail-head{flex-direction:column}.rail:not(.open) .rail-toggle{margin:0}
+.rail:not(.open) .rail-toggle svg{transform:rotate(180deg)}
+.rail:not(.open) .rail-item{justify-content:center;padding:0}
+@media(min-width:760px){
+  body.has-rail{padding-left:68px}
+  body.has-rail:has(.rail.open){padding-left:var(--rail)}
+  /* the menu has no second column any more: categories are in the sidebar */
+  .shop:not(:has(>.shop-side)){grid-template-columns:minmax(0,1fr)}
+  .shop:not(:has(>.shop-side)) .shop-cart{grid-column:auto}
+  main#view h3{scroll-margin-top:90px}
+}
+@media(min-width:1000px){
+  .shop:not(:has(>.shop-side)){grid-template-columns:minmax(0,1fr) 340px}
+  .shop:not(:has(>.shop-side)) .shop-cart{position:sticky;top:84px;max-height:calc(100svh - 96px);overflow-y:auto}
+  .shop:not(:has(>.shop-side)) .shop-jump{display:none}
+}
+@media(max-width:759px){
+  .rail,.tabs.rail,.rail:not(.open){top:auto;right:0;width:auto;flex-direction:row;justify-content:space-around;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);overflow-x:auto}
+  .rail-head,.rail-slot{display:none!important}
+  .rail-item,.tabs.rail .rail-item,.rail:not(.open) .rail-item{flex:1;flex-direction:column;justify-content:center;gap:4px;min-height:50px;padding:0 6px;font-size:11px}
+  .rail:not(.open) .rail-label{display:block}
+  .rail .rail-end{margin-top:0}
+  body.has-rail{padding-bottom:80px}
+  .shop-jump,.toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+}
+@media print{.rail{display:none}body.has-rail{padding:0}}

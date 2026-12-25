@@ -5,17 +5,8 @@ const CH=[{w:"Matcha",t:"Matcha & Espresso",d:"Matcha whisked smooth, then a slo
  {w:"Espresso",t:"Dark Espresso",d:"A slow, deep shot poured over the milk.",bg:[24,13,8],ac:[214,140,82],p:.9,f:"bean",i:"M12 4c4 0 7 3.5 7 8s-3 8-7 8-7-3.5-7-8 3-8 7-8Zm-1 2c2 2-2 4 0 6s-1 4 0 6"},
  {w:"Milk",t:"Steamed Milk",d:"Silky and sweet, the soft middle of every cup.",bg:[26,21,17],ac:[240,224,198],p:.36,f:"drop",i:"M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"},
  {w:"Ice",t:"Crystal Ice",d:"Clear ice keeps it cold to the last sip.",bg:[8,19,28],ac:[143,208,240],p:.74,f:"ice",i:"M5 8l7-3 7 3v8l-7 3-7-3V8Zm0 0 7 3 7-3m-7 3v8"}];
-const ITEMS=[["Iced matcha espresso","Matcha, milk, espresso",165,0],["Brown sugar cold brew","Slow-steeped, over ice",145,1],["Spanish latte","Condensed milk, espresso",150,2],["Iced americano","Espresso over clear ice",110,3]];
 let chap=0;
 const pick=$("pick");CH.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.className="th";b.setAttribute("aria-label",c.w);b.setAttribute("aria-pressed",i===0);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+c.i+'"/></svg>';b.onclick=()=>setChap(i);pick.appendChild(b)});
-const menu=$("menu");function buildMenu(list){menu.innerHTML="";list.forEach((d,i)=>{const li=document.createElement("li"),b=document.createElement("button");b.type="button";b.className="item";
- b.innerHTML='<span><b>'+E(d[0])+'</b><span>'+E(d[1])+'</span></span><em>₱'+(+d[2])+'</em>';
- const on=()=>{setChap(d[3],true);menu.querySelectorAll(".item").forEach((x,k)=>x.classList.toggle("on",k===i))};
- b.onpointerenter=on;b.onfocus=on;b.onclick=on;
- b.onpointermove=e=>{const r=b.getBoundingClientRect();b.style.setProperty("--ry",((e.clientX-r.left)/r.width-.5)*10+"deg");b.style.setProperty("--rx",(.5-(e.clientY-r.top)/r.height)*10+"deg")};
- b.onpointerleave=()=>{b.style.setProperty("--rx","0deg");b.style.setProperty("--ry","0deg")};li.appendChild(b);menu.appendChild(li)})}
-buildMenu(ITEMS);
-fetch("/api/menu").then(r=>r.json()).then(d=>{if(d.items&&d.items.length)buildMenu(d.items.slice(0,4).map(m=>[m.name,m.blurb,m.price,m.theme]))}).catch(()=>{});
 function setChap(i){chap=i;pick.querySelectorAll(".th").forEach((b,k)=>b.setAttribute("aria-pressed",k===i));
  const t=$("ct"),d=$("cd");[t,d].forEach(e=>e.classList.add("o"));setTimeout(()=>{t.textContent=CH[i].t;d.textContent=CH[i].d;[t,d].forEach(e=>e.classList.remove("o"))},260)}
 const secs=[...document.querySelectorAll(".sec")];

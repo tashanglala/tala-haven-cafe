@@ -2,6 +2,7 @@
   const { esc, money, req, toast } = TH;
   const v = id => document.getElementById(id).value;
   TH.start({
+    after: view => { const heads = [...view.querySelectorAll('h3')]; if (heads.length) Rail.jump('On this page', heads); },
     tabs: [
       { label: 'Sales', poll: true, render: async () => { const s = await req('GET', '/admin/sales'), max = (s.byDrink[0] || {}).qty || 1;
         return `<div class="g"><div class="card tilt"><small>Sales today · ${s.today.n} paid orders</small><div class="big">${money(s.today.t)}</div><small>All time ${money(s.all.t)} · ${s.all.n} orders</small></div></div>

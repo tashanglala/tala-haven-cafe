@@ -36,8 +36,14 @@ window.TH.shop = (() => {
     </div>`;
     const $ = sel => root.querySelector(sel), dlg = $('.shop-dlg');
 
+    // Wide screens: branch and categories live in the sidebar. Phones: above the menu.
+    const side = $('.shop-side'), shopEl = $('.shop'), wide = matchMedia('(min-width:760px)');
+    const place = () => { const slot = document.querySelector('.rail-slot'); if (!shopEl.isConnected) return; if (slot && wide.matches) slot.replaceChildren(side); else shopEl.prepend(side); };
+    wide.addEventListener('change', place); place();
+    side.addEventListener('click', e => { const el = e.target.closest('[data-s="cat"]'); if (!el) return; e.stopPropagation(); S.cat = el.dataset.v; S.q = $('#s-q').value = ''; drawCats(); drawGrid(); scrollTo(0, 0); });
+    side.addEventListener('change', e => { if (e.target.id === 's-branch') { branch = e.target.value; store.set('th_branch', branch); } });
     function drawCats() {
-      $('.shop-cats').innerHTML = [['all', 'Everything'], ...menu.categories].map(([k, label]) =>
+      side.querySelector('.shop-cats').innerHTML = [['all', 'Everything'], ...menu.categories].map(([k, label]) =>
         `<button type="button" class="shop-cat ${S.cat === k ? 'on' : ''}" data-s="cat" data-v="${k}" aria-pressed="${S.cat === k}"><span>${esc(label)}</span><em>${k === 'all' ? items.length : items.filter(i => i.category === k).length}</em></button>`).join('');
     }
     const card = i => `<button type="button" class="shop-item" data-s="pick" data-id="${i.id}" ${i.available ? '' : 'disabled'}>
@@ -70,9 +76,10 @@ window.TH.shop = (() => {
         ${seg('payment', ['Cash', 'GCash', 'Maya', 'Card'], S.payment)}
         ${S.payment === 'Cash' ? `<input data-f="cash" type="number" min="0" inputmode="decimal" placeholder="Cash received ₱" aria-label="Cash received" value="${esc(S.cash)}">
           <div class="shop-bills">${['Exact', 200, 500, 1000].map(v => `<button type="button" data-s="bill" data-v="${v}">${v === 'Exact' ? v : '₱' + v}</button>`).join('')}</div>` : `<small>Collect the exact total on your ${S.payment} terminal or QR, then record the sale.</small>`}`
-        : me ? `${seg('how', ['Pickup', 'Delivery'], S.how)}${field('name', 'Name', f.name ?? me.name)}${field('phone', 'Mobile number', f.phone ?? me.phone ?? '', 'tel')}${S.how === 'Delivery' ? field('address', 'Delivery address', f.address || '') : ''}` : '';
-      const action = counter || me ? `<button type="button" class="btn go w100" data-s="submit" ${S.cart.length ? '' : 'disabled'}>${counter ? 'Charge' : 'Place order'}</button>`
-        : '<a class="btn go w100" href="/login?next=/order">Sign in to place your order</a><small>Your order stays here while you sign in.</small>';
+        : `${seg('how', ['Pickup', 'Delivery'], S.how)}${me || S.how === 'Pickup' ? `${field('name', 'Name', f.name ?? me?.name ?? '')}${field('phone', 'Mobile number', f.phone ?? me?.phone ?? '', 'tel')}${S.how === 'Delivery' ? field('address', 'Delivery address', f.address || '') : ''}` : ''}`;
+      const needsLogin = !counter && !me && S.how === 'Delivery';
+      const action = needsLogin ? '<a class="btn go w100" href="/login?next=/order">Sign in for delivery</a><small>Your order stays here while you sign in.</small>'
+        : `<button type="button" class="btn go w100" data-s="submit" ${S.cart.length ? '' : 'disabled'}>${counter ? 'Charge' : 'Place order'}</button>${!counter && !me ? '<small>No account needed for pickup. Pay at the counter.</small>' : ''}`;
       $('.shop-cart').innerHTML = `<div class="shop-cart-head"><h3>Your order</h3>${S.cart.length ? '<button type="button" class="btn sm" data-s="clear">Clear</button>' : ''}</div>
         <div class="shop-lines">${lines || '<p class="mut">Tap a picture to start an order.</p>'}</div><div class="shop-totals"></div>${controls}${action}`;
       drawTotals(); store.set('th_cart_' + mode, S.cart);
@@ -110,16 +117,15 @@ window.TH.shop = (() => {
           S.lastId = S.discountId; Object.assign(S, { cart: [], cash: '', senior: false, discountId: '' }); drawCart(); receipt(r);
         } else {
           const v = k => (root.querySelector(`[data-f="${k}"]`) || {}).value || '';
-          await req('POST', '/orders', { mode: S.how, items: lines, branch, name: v('name'), phone: v('phone'), address: v('address') });
-          S.cart = []; drawCart(); toast('Order sent! We will start on it right away.'); if (onDone) onDone();
+          const order = await req('POST', '/orders', { mode: S.how, items: lines, branch, name: v('name'), phone: v('phone'), address: v('address') });
+          S.cart = []; drawCart(); toast(me ? 'Order sent! We will start on it right away.' : `Order #${order.id} sent. Show this number when you pick it up.`); if (onDone) onDone();
         }
       } catch (e) { toast(e.message, true); button.disabled = false; }
     }
     root.querySelector('.shop').addEventListener('click', e => {
       const el = e.target.closest('[data-s]'); if (!el || el.disabled || el.type === 'checkbox') return;
       const { s, v, n, id } = el.dataset;
-      if (s === 'cat') { S.cat = v; S.q = $('#s-q').value = ''; drawCats(); drawGrid(); }
-      else if (s === 'pick') { const i = item(+id); if (i.addons.length) openOptions(i); else { add(i.id, []); toast(i.name + ' added'); } }
+      if (s === 'pick') { const i = item(+id); if (i.addons.length) openOptions(i); else { add(i.id, []); toast(i.name + ' added'); } }
       else if (s === 'inc') { S.cart[n].qty = Math.min(20, S.cart[n].qty + 1); drawCart(); }
       else if (s === 'dec') { if (!--S.cart[n].qty) S.cart.splice(n, 1); drawCart(); }
       else if (s === 'clear') { Object.assign(S, { cart: [], cash: '', senior: false, discountId: '' }); drawCart(); }
@@ -130,8 +136,7 @@ window.TH.shop = (() => {
       else if (s === 'jump') $('.shop-cart').scrollIntoView({ behavior: 'smooth' });
     });
     root.querySelector('.shop').addEventListener('change', e => {
-      if (e.target.id === 's-branch') { branch = e.target.value; store.set('th_branch', branch); }
-      else if (e.target.dataset.s === 'senior') { S.senior = e.target.checked; drawCart(); }
+      if (e.target.dataset.s === 'senior') { S.senior = e.target.checked; drawCart(); }
     });
     root.querySelector('.shop').addEventListener('input', e => {
       if (e.target.id === 's-q') { S.q = e.target.value; drawGrid(); return; }

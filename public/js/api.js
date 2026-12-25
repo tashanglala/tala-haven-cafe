@@ -32,9 +32,14 @@ window.TH = (() => {
     const bar = document.getElementById('who'); bar.innerHTML = `<span>${esc(me.name)}</span><button class="btn sm" id="out">Sign out</button>`;
     document.getElementById('out').onclick = async () => { await req('POST', '/auth/logout'); location.href = '/'; };
     const tabsEl = document.getElementById('tabs'), view = document.getElementById('view'); let cur = 0;
-    tabsEl.innerHTML = cfg.tabs.map((t, i) => `<button class="tab" data-tab="${i}">${esc(t.label)}</button>`).join('');
+    const ICONS = { Counter: 'counter', Orders: 'orders', 'My orders': 'orders', Ingredients: 'stock', Bookings: 'book', 'Book a table': 'book', Sales: 'sales', Menu: 'menu', 'Menu & order': 'menu', Team: 'team', Activity: 'activity' };
+    tabsEl.classList.add('rail');
+    tabsEl.innerHTML = Rail.head + cfg.tabs.map((t, i) => `<button type="button" class="rail-item" data-tab="${i}" title="${esc(t.label)}">${Rail.icon(ICONS[t.label])}<span class="rail-label">${esc(t.label)}</span></button>`).join('')
+      + `<div class="rail-slot"></div><a class="rail-item rail-end" href="/" title="Home">${Rail.icon('home')}<span class="rail-label">Home</span></a>`;
+    Rail.wire();
     async function draw(quiet) {
-      tabsEl.querySelectorAll('.tab').forEach((b, i) => b.classList.toggle('on', i === cur));
+      tabsEl.querySelectorAll('[data-tab]').forEach((b, i) => b.classList.toggle('on', i === cur));
+      const slot = tabsEl.querySelector('.rail-slot'); if (slot && !quiet) slot.replaceChildren();
       const keep = [...view.querySelectorAll('input,select')].map(i => [i.id, i.value]);
       try { view.innerHTML = await cfg.tabs[cur].render(me); } catch (e) { if (!quiet) view.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
       for (const [id, v] of keep) { const el = id && document.getElementById(id); if (el && !el.value) el.value = v; }
