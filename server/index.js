@@ -46,4 +46,5 @@ app.use((err, _req, res, _next) => {
   if (err.status && err.status < 500) return res.status(err.status).json({ error: err.message });
   console.error(err); res.status(500).json({ error: 'Something went wrong on our side. Please try again.' }); // never leak stack traces
 });
-app.listen(cfg.port, () => console.log('Tala Haven Cafe running on http://localhost:' + cfg.port));
+module.exports = app; // used by api/index.js on Vercel
+if (!process.env.VERCEL) app.listen(cfg.port, () => console.log('Tala Haven Cafe running on http://localhost:' + cfg.port));
