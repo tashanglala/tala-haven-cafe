@@ -16,7 +16,7 @@
       const body = { email: $('email').value, password: $('pw').value }; if (up) { body.name = $('name').value; body.phone = $('phone').value; }
       const d = await TH.req('POST', up ? '/auth/register' : '/auth/login', body);
       const next = new URLSearchParams(location.search).get('next');
-      location.href = next && /^\/(portal\/(customer|staff|admin)|order)$/.test(next) ? next : '/portal/' + d.user.role; // only our own portal paths: no open redirect
+      location.href = (next && /^\/(portal\/(customer|staff|admin)|order)$/.test(next) ? next : '/portal/' + d.user.role) + location.hash; // only our own portal paths: no open redirect
     } catch (er) { $('err').textContent = er.message; b.disabled = false; }
   };
 })();

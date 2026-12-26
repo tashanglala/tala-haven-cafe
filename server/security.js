@@ -30,6 +30,7 @@ function csrfGuard(req, res, next) {
   const origin = req.get('origin');
   if (origin && new URL(origin).host !== req.get('host')) return res.status(403).json({ error: 'Cross-site request blocked.' });
   if (req.path === '/auth/login' || req.path === '/auth/register') return next(); // no session yet; protected by origin check + SameSite + rate limit
+  if (!req.user && req.path === '/orders') return next(); // guest pickup: origin check above, rate limit on the route
   if (!req.user || req.get('x-csrf-token') !== req.user.csrf) return res.status(403).json({ error: 'Session expired. Please refresh and try again.' });
   next();
 }

@@ -12,7 +12,7 @@ a{color:var(--ac)}:focus-visible{outline:2px solid var(--ac);outline-offset:3px;
 .btn.go,.tab.on{background:var(--ac);border-color:var(--ac);color:#10200f}.btn.go:hover{filter:brightness(1.1)}
 .btn:disabled{opacity:.45;cursor:not-allowed}.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
 input,select{font:inherit;width:100%;min-height:46px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink)}
-input::placeholder{color:rgba(244,239,230,.4)}select option{color:#000}
+input::placeholder{color:rgba(244,239,230,.4)}select{color-scheme:dark}select option{background:#16241a;color:#f4efe6}
 label.f{display:block;font-size:13px;margin:14px 0 6px;color:var(--mut)}
 .err{color:var(--bad);min-height:1.5em;margin:12px 0 0;font-size:14px}
 .card{border:1px solid var(--line);border-radius:22px;padding:20px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
@@ -61,3 +61,11 @@ button.stats-go{cursor:pointer}button.stats-go:hover{border-color:var(--ac)}
 .stats>.lead{border-color:var(--ac);background:rgba(155,196,106,.14)}.stats>.lead .big{color:var(--ac)}
 .cols{display:grid;gap:0 16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
 .card{border-radius:18px}
+/* branch dropdown: themed region headers and selection, full name visible */
+select optgroup{background:#16241a;color:#9bc46a;font-style:normal}
+select option:checked{background:#9bc46a;color:#10200f}
+.rail-slot select{font-size:14px;padding:8px 6px 8px 10px}
+/* sign-in card: centred title, heading and labels */
+.auth .card{text-align:center}
+.auth .card .brandlink{display:block;width:100%;margin-bottom:14px;text-align:center}
+.auth .card label.f{display:block;text-align:center}

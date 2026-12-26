@@ -37,6 +37,6 @@ router.post('/login', limiter, validate(loginSchema), wrap((req, res) => {
   audit(u.id, 'login.ok', email, ip(req));
   res.json({ user: pub(u, createSession(res, u.id)) });
 }));
-router.post('/logout', (req, res) => { destroySession(req, res); res.json({ ok: true }); });
+router.post('/logout', (req, res) => { if (req.user) audit(req.user.id, 'logout', req.user.email || '', ip(req)); destroySession(req, res); res.json({ ok: true }); });
 router.get('/me', (req, res) => res.json({ user: req.user ? pub(req.user, req.user.csrf) : null }));
 module.exports = router;

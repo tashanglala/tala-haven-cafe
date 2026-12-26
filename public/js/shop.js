@@ -80,8 +80,9 @@ window.TH.shop = (() => {
       const needsLogin = !counter && !me && S.how === 'Delivery';
       const action = needsLogin ? '<a class="btn go w100" href="/login?next=/order">Sign in for delivery</a><small>Your order stays here while you sign in.</small>'
         : `<button type="button" class="btn go w100" data-s="submit" ${S.cart.length ? '' : 'disabled'}>${counter ? 'Charge' : 'Place order'}</button>${!counter && !me ? '<small>No account needed for pickup. Pay at the counter.</small>' : ''}`;
+      const reserve = counter || location.pathname.startsWith('/portal') ? '' : `<a class="btn w100" href="/portal/customer#book-a-table">${me ? 'Reserve a table' : 'Sign in to reserve a table'}</a>`;
       $('.shop-cart').innerHTML = `<div class="shop-cart-head"><h3>Your order</h3>${S.cart.length ? '<button type="button" class="btn sm" data-s="clear">Clear</button>' : ''}</div>
-        <div class="shop-lines">${lines || '<p class="mut">Tap a picture to start an order.</p>'}</div><div class="shop-totals"></div>${controls}${action}`;
+        <div class="shop-lines">${lines || '<p class="mut">Tap a picture to start an order.</p>'}</div><div class="shop-totals"></div>${controls}${action}${reserve}`;
       drawTotals(); store.set('th_cart_' + mode, S.cart);
     }
     function add(id, opts, qty = 1) {

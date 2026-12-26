@@ -1,6 +1,7 @@
 /* Sidebar: icons, open/close button (remembered on this device). */
 window.Rail = (() => {
   const P = {
+    out: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
     home: 'M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1Z', menu: 'M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5ZM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v2M12 3v2',
     store: 'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c1-4 4-6 8-6s7 2 8 6',
     counter: 'M6 3h12v18l-3-2-3 2-3-2-3 2ZM9 8h6M9 12h6', orders: 'M9 4h6v3H9ZM7 6H5v15h14V6h-2M9 12h6M9 16h4', stock: 'M4 7l8-4 8 4v10l-8 4-8-4ZM4 7l8 4 8-4M12 11v10',

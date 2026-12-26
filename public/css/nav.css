@@ -69,3 +69,12 @@ body.has-rail{background:var(--bg)}
   .rail.open>.rail-item.on::after{top:100%;background:radial-gradient(circle at 0 100%,transparent 17.5px,var(--bg) 18px)}
 }
 @media(max-width:759px){.rail,.tabs.rail,.rail:not(.open){left:8px;right:8px;bottom:8px;top:auto;width:auto;border-radius:24px}.rail:not(.open) .rail-item{width:auto;align-self:auto}body.has-rail{padding-bottom:96px}}
+
+/* Sidebar built into the page: flush to the edges, sharing its colour with the top bar */
+@media(min-width:760px){
+  .rail,.tabs.rail{left:0;top:0;bottom:0;border-radius:0;box-shadow:none;background:linear-gradient(180deg,#486a34 0,#2f4a26 30%,#17271a 70%,var(--bg) 100%)}
+  body.has-rail{padding-left:78px}body.has-rail:has(.rail.open){padding-left:var(--rail)}
+  body.has-rail .top{background:linear-gradient(90deg,#486a34,var(--bg) 520px);border-bottom:0}
+}
+@media(max-width:759px){.rail,.tabs.rail,.rail:not(.open){left:0;right:0;bottom:0;border-radius:20px 20px 0 0}}
+@media(max-width:759px){.rail .mine{display:none}}

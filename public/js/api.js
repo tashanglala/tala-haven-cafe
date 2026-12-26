@@ -31,13 +31,14 @@ window.TH = (() => {
   /* Tiny view runner: cfg = { tabs:[{id,label,render:async()=>html,poll?}], actions:{name:async(el)=>keepTab?} } */
   async function start(cfg) {
     const me = (await req('GET', '/auth/me')).user; if (!me) return (location.href = '/login'); csrf = me.csrf;
-    const bar = document.getElementById('who'); bar.innerHTML = `<span>${esc(me.name)}</span><button class="btn sm" id="out">Sign out</button>`;
-    document.getElementById('out').onclick = async () => { await req('POST', '/auth/logout'); location.href = '/'; };
-    const tabsEl = document.getElementById('tabs'), view = document.getElementById('view'); let cur = 0;
-    const ICONS = { Counter: 'counter', Orders: 'orders', 'My orders': 'orders', Ingredients: 'stock', Bookings: 'book', 'Book a table': 'book', Sales: 'sales', Menu: 'menu', 'Menu & order': 'menu', Team: 'team', Activity: 'activity' };
+    const bar = document.getElementById('who'); bar.innerHTML = `<span>${esc(me.name)}</span>`;
+    const signOut = async () => { await req('POST', '/auth/logout'); location.href = '/'; };
+    const tabsEl = document.getElementById('tabs'), view = document.getElementById('view'); let cur = Math.max(0, cfg.tabs.findIndex(t => '#' + t.label.toLowerCase().replace(/ /g, '-') === location.hash));
+    const ICONS = { Counter: 'counter', Orders: 'orders', 'My orders': 'orders', Ingredients: 'stock', Bookings: 'book', 'Book a table': 'book', Sales: 'sales', Menu: 'menu', 'Menu & order': 'menu', Team: 'team', Activity: 'activity', Dashboard: 'home' };
     tabsEl.classList.add('rail');
     tabsEl.innerHTML = Rail.head + cfg.tabs.map((t, i) => `<button type="button" class="rail-item" data-tab="${i}" title="${esc(t.label)}">${Rail.icon(ICONS[t.label])}<span class="rail-label">${esc(t.label)}</span></button>`).join('')
-      + `<div class="rail-slot"></div><a class="rail-item rail-end" href="/" title="Home">${Rail.icon('home')}<span class="rail-label">Home</span></a>`;
+      + `<div class="rail-slot"></div><a class="rail-item rail-end mine" href="/portal/${me.role}" title="My portal">${Rail.icon('user')}<span class="rail-label">My portal</span></a><button type="button" class="rail-item" id="out" title="Sign out">${Rail.icon('out')}<span class="rail-label">Sign out</span></button>`;
+    tabsEl.querySelector('#out').onclick = signOut;
     Rail.wire();
     async function draw(quiet) {
       tabsEl.querySelectorAll('[data-tab]').forEach((b, i) => b.classList.toggle('on', i === cur));

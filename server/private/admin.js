@@ -1,6 +1,7 @@
 (() => {
   const { esc, money, req, toast } = TH;
   const v = id => document.getElementById(id).value;
+  let range = '0';
   TH.start({
     after: view => { const heads = [...view.querySelectorAll('h3')]; if (heads.length) Rail.jump('On this page', heads); },
     tabs: [
@@ -20,9 +21,17 @@
         <h3>Add a team member</h3><div class="card"><div class="g"><div><label class="f" for="tn">Name</label><input id="tn" maxlength="60"></div><div><label class="f" for="te">Email</label><input id="te" type="email" maxlength="120"></div>
         <div><label class="f" for="tp">Temporary password (10+ characters)</label><input id="tp" type="password" autocomplete="new-password" maxlength="72"></div><div><label class="f" for="tr">Role</label><select id="tr"><option value="staff">Staff</option><option value="admin">Admin</option></select></div></div>
         <p><button class="btn go" data-act="addteam">Create account</button></p></div>`; } },
-      { label: 'Activity', poll: true, render: async () => `<h2>Recent activity</h2><div class="card scroll"><table><tr><th>When</th><th>Who</th><th>What</th><th>Details</th></tr>${(await req('GET', '/admin/audit')).log.map(l => `<tr><td>${esc(l.at)}</td><td>${esc(l.email || '-')}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td></tr>`).join('')}</table></div>` },
+      { label: 'Activity', poll: true, render: async () => {
+        const d = await req('GET', '/admin/audit?range=' + range);
+        const what = { 'login.ok': 'Signed in', 'login.fail': 'Failed sign-in', logout: 'Signed out' };
+        const table = (heads, rows, none) => rows.length ? `<div class="card scroll"><table><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>` : `<div class="card"><small>${none}</small></div>`;
+        const btn = (k, label) => `<button type="button" class="btn sm ${range === k ? 'go' : ''}" aria-pressed="${range === k}" data-act="range" data-k="${k}">${label}</button>`;
+        return `<div class="hero"><div><h2>Activity</h2><small>Records are deleted after 7 days</small></div><div>${['Today', 'Yesterday', '2 days ago', '3 days ago', '4 days ago', '5 days ago', '6 days ago'].map((label, i) => btn(String(i), label)).join(' ')} ${btn('week', 'All 7 days')}</div></div>
+        <h3>Attendance</h3>${table(['Date', 'Name', 'Role', 'First sign-in', 'Last sign-out'], d.attendance.map(a => [a.day, a.name, a.role, a.first_in || '-', a.last_out || '-']), 'No staff or admin sign-ins for this period.')}
+        <h3>All activity</h3>${table(['When', 'Who', 'What', 'Details'], d.log.map(l => [l.at, l.email || '-', what[l.action] || l.action, l.detail]), 'Nothing recorded for this period.')}`; } },
     ],
     actions: {
+      range: async el => { range = el.dataset.k; },
       savemenu: async el => { const i = el.dataset.id; await req('PATCH', '/admin/menu/' + i, { name: v('n' + i), blurb: v('b' + i), price: +v('p' + i), active: v('a' + i) === '1' }); toast('Saved.'); },
       restock: async el => { await req('POST', '/staff/ingredients/' + el.dataset.id + '/restock'); toast('Restocked.'); },
       toggle: async el => { await req('PATCH', '/admin/team/' + el.dataset.id, { active: el.dataset.on !== '1' }); },

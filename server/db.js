@@ -51,5 +51,9 @@ for (const [table, col, type] of [['menu_items', 'slug', "TEXT NOT NULL DEFAULT 
   if (!raw.prepare(`PRAGMA table_info(${table})`).all().some(c => c.name === col)) raw.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${type}`);
 }
 
+// activity is kept for 7 days only
+const purgeAudit = () => db.prepare("DELETE FROM audit WHERE at < datetime('now','-7 days')").run();
+purgeAudit();
+setInterval(purgeAudit, 60 * 60 * 1000).unref();
 const audit = (userId, action, detail = '', ip = '') => db.prepare('INSERT INTO audit(user_id,action,detail,ip) VALUES(?,?,?,?)').run(userId || null, action, String(detail).slice(0, 300), ip);
 module.exports = { db, audit };

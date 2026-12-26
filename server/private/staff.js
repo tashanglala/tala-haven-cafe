@@ -10,11 +10,12 @@
   TH.start({
     after: (view) => { const el = view.querySelector('#counter'); if (el) TH.shop(el, { mode: 'counter' }).catch((e) => toast(e.message, true)); },
     tabs: [
-      { label: 'Counter', render: async (me) => {
+      { label: 'Dashboard', poll: true, render: async (me) => {
         const [o, b, s] = await Promise.all(['orders', 'bookings', 'ingredients'].map((k) => req('GET', '/staff/' + k)));
         const stat = (i, label, n, note, cls = '') => `<button type="button" class="stats-go ${cls}" data-act="go" data-i="${i}">${label}<span class="big">${n}</span>${note}</button>`;
-        return `${TH.hero(me)}<div class="stats">${stat(1, 'Open orders', o.orders.length, 'View the queue', 'lead')}${stat(3, 'Bookings to confirm', b.bookings.filter((x) => x.status === 'pending').length, 'View bookings')}${stat(2, 'Low ingredients', s.ingredients.filter((x) => x.stock < x.full * 0.25).length, 'Below 25% of full')}</div><div id="counter"></div>`;
+        return `${TH.hero(me)}<div class="stats">${stat(2, 'Open orders', o.orders.length, 'View the queue', 'lead')}${stat(4, 'Bookings to confirm', b.bookings.filter((x) => x.status === 'pending').length, 'View bookings')}${stat(3, 'Low ingredients', s.ingredients.filter((x) => x.stock < x.full * 0.25).length, 'Below 25% of full')}</div>`;
       } },
+      { label: 'Counter', render: async () => '<div id="counter"></div>' },
       {
         label: 'Orders',
         poll: true,
@@ -29,7 +30,7 @@
         poll: true,
         render: async () => {
           const b = (await req('GET', '/staff/bookings')).bookings;
-          return `<h2>Bookings</h2><div class="g">${b.map((x) => `<div class="card"><b>${esc(x.name)}</b><small>${esc(x.date)} at ${esc(x.time)} · ${x.guests} guests</small><div class="row"><span class="pill ${x.status === 'confirmed' ? '' : 'w'}">${STATUS[x.status]}</span>${x.status === 'pending' ? `<span><button class="btn go sm" data-act="confirm" data-id="${x.id}">Confirm</button> <button class="btn sm" data-act="decline" data-id="${x.id}">Decline</button></span>` : ''}</div></div>`).join('') || '<p>No bookings yet.</p>'}</div>`;
+          return `<h2>Bookings</h2><div class="g">${b.map((x) => `<div class="card"><b>${esc(x.name)}</b><small>${esc(x.date)} at ${esc(x.time)} · ${x.guests} guests</small>${x.phone ? `<small>Call to confirm: <a href="tel:${esc(x.phone)}">${esc(x.phone)}</a></small>` : ''}<div class="row"><span class="pill ${x.status === 'confirmed' ? '' : 'w'}">${STATUS[x.status]}</span>${x.status === 'pending' ? `<span><button class="btn go sm" data-act="confirm" data-id="${x.id}">Confirm</button> <button class="btn sm" data-act="decline" data-id="${x.id}">Decline</button></span>` : ''}</div></div>`).join('') || '<p>No bookings yet.</p>'}</div>`;
         },
       },
     ],
